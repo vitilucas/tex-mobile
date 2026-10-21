@@ -158,6 +158,7 @@ export const TIve = new Table<HIVE>('hive')
 	.addField({ name: 'matdes', defs: { type: 'text', size: 120 } })
 	.addField({ name: 'matref', defs: { type: 'text', size: 20 } })
 	.addField({ name: 'matuni', defs: { type: 'text', size: 3 } })
+	.addField({ name: 'matsal', defs: { type: 'float' } })
 
 	.addIndex({
 		name: 'hive_primary',

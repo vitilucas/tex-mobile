@@ -190,6 +190,17 @@ export default () => {
 								}}
 								style={(selected == item) ? {...styles.item, borderRadius: 3, backgroundColor: '#cde2db'} : styles.item}
 							>
+								<Text
+									style={{
+										...styles.title,
+										color: theme.value.foregroundText,
+										marginBottom: -15,
+										fontWeight: '600'
+									}}
+									allowFontScaling={false}
+								>
+									<Text>{`${item.cli} - ${item.cliraz}\n`}</Text>
+								</Text>
 								<View style={{flexDirection: 'row', marginBottom: 0}}>
 									<Text
 										style={{

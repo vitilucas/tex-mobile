@@ -56,6 +56,7 @@ declare namespace HPro {
 		matdes: HPro.string
 		qtd: HPro.float
 		qtdsep: HPro.float
+		matsal: HPro.float
 	}
 
 	interface Material {
@@ -71,6 +72,8 @@ declare namespace HPro {
 	}
 
 	interface Sep {
+		cli: HPro.integer
+		cliraz: HPro.string
 		lot: HPro.string
 		rol: HPro.string
 		qtd: HPro.float

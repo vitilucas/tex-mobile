@@ -119,6 +119,7 @@ export interface HIVE {
 	matdes?: HPro.string
 	matref?: HPro.string
 	matuni?: HPro.string
+	matsal?: HPro.float
 }
 
 export interface HMAT {

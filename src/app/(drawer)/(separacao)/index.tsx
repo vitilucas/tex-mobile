@@ -273,6 +273,8 @@ export default () => {
 		}
 	}
 
+	console.log()
+	
 	return (
 		<>
 			<Container
@@ -426,6 +428,19 @@ export default () => {
 											allowFontScaling={false}
 										>
 											{`Separado: ${item.qtdsep.toFixed(2)}`}
+										</Text>
+									</View>
+									<View style={{ flexDirection: 'row', marginTop: 15 }}>
+										<Text style={{ 
+												...styles.title, 
+												color: theme.value.foregroundText,
+												fontWeight: '600',
+												width: '100%',
+												textAlign: 'right'
+											}}
+											allowFontScaling={false}
+										>
+											{`Saldo: ${item.matsal.toFixed(3)}`}
 										</Text>
 									</View>
 								</Pressable>
