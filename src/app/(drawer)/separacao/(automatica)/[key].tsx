@@ -30,7 +30,7 @@ import { useLoading } from '@/contexts/loading'
 import { useUser } from '@/contexts/user'
 import D from '@/database/tables'
 import { styles } from './styles'
-import { useSale } from "../../../contexts/sale"
+import { useSale } from "../../../../contexts/sale"
 import { ScrollView } from 'react-native-gesture-handler'
 import { integer } from 'src/@types'
 
@@ -267,7 +267,7 @@ export default () => {
 										matdes: '',
 										ite: 0,
 									}))
-									router.replace('../(separacao)')
+									router.replace('/')
 								}
 							}
 						}}

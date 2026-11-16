@@ -90,8 +90,7 @@ export default function AuthLogin() {
 
 			await user.save(response.content)
 			await structure()
-			router.replace('../(drawer)/(separacao)')
-			//router.replace('/')
+			router.replace('/(drawer)/home')
 		} catch (err) {
 			error({
 				title: 'Erro ao efetuar login!',

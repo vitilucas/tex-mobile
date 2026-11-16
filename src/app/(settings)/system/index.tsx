@@ -28,9 +28,7 @@ export default function SettingsSystem() {
 						color={theme.value.primaryText}
 						name={'chevron-left'}
 						size={30}
-						onPress={() => {
-							router.replace('/(drawer)/(separacao)')
-						}}
+						onPress={() => router.back()}
 					/>
 				}
 			>

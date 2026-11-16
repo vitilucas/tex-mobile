@@ -87,7 +87,7 @@ export default function DrawerLayout() {
 										/>
 									)}
 									onPress={() => {
-										router.push('/(drawer)/(separacao)')
+										router.push('/(drawer)/separacao/(separacao)')
 									}}
 								/>
 								<DrawerItem

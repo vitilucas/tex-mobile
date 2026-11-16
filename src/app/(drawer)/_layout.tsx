@@ -26,7 +26,7 @@ export default function DrawerLayout() {
 	return (
 		<>
 			<Drawer
-				// initialRouteName={'/(separacao)/index'}
+				initialRouteName={'home/index'}
 				screenOptions={{
 					drawerItemStyle: {
 						display: 'none',
@@ -57,6 +57,7 @@ export default function DrawerLayout() {
 									...styles.title,
 									color: theme.value.primaryText,
 								}}
+								allowFontScaling={false}
 							>
 								{user.data?.usrdes ?? 'Carregando...'}
 							</Text>
@@ -65,6 +66,7 @@ export default function DrawerLayout() {
 									...styles.description,
 									color: theme.value.primaryText,
 								}}
+								allowFontScaling={false}
 							>
 								{user.data?.empdes ?? 'Carregando...'}
 							</Text>
@@ -98,23 +100,7 @@ export default function DrawerLayout() {
 					</>
 				)}
 			>
-			<Drawer.Screen
-				name={'(separacao)'}
-				options={{
-					title: 'Separação',
-					drawerItemStyle: {
-						display: 'flex',
-					},
-					drawerIcon: ({ color, focused, size }) => (
-						<MaterialCommunityIcons
-							color={color}
-							name={focused ? 'check' : 'check-outline'}
-							size={size}
-						/>
-					),
-				}}
-			/>
-				{/* <Drawer.Screen
+				<Drawer.Screen
 					name={'home/index'}
 					options={{
 						title: 'Início',
@@ -131,9 +117,9 @@ export default function DrawerLayout() {
 					}}
 				/>
 				<Drawer.Screen
-					name={'(sales)'}
+					name={'separacao'}
 					options={{
-						title: 'Pedidos de venda',
+						title: 'Separação',
 						drawerItemStyle: {
 							display: 'flex',
 						},
@@ -147,9 +133,9 @@ export default function DrawerLayout() {
 					}}
 				/>
 				<Drawer.Screen
-					name={'(history)'}
+					name={'transferencia'}
 					options={{
-						title: 'Histórico de vendas',
+						title: 'Transferência',
 						drawerItemStyle: {
 							display: 'flex',
 						},
@@ -162,103 +148,6 @@ export default function DrawerLayout() {
 						),
 					}}
 				/>
-				<Drawer.Screen
-					name={'(clients)'}
-					options={{
-						title: 'Clientes',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'account-group' : 'account-group-outline'}
-								size={size}
-							/>
-						),
-					}}
-				/>
-				<Drawer.Screen
-					name={'materials/index'}
-					options={{
-						title: 'Produtos',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'cube' : 'cube-outline'}
-								size={size}
-							/>
-						),
-					}}
-				/>
-				<Drawer.Screen
-					name={'prices/index'}
-					options={{
-						title: 'Tabelas de preços',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'table' : 'table'}
-								size={size}
-							/>
-						),
-					}}
-				/>
-				<Drawer.Screen
-					name={'payments/index'}
-					options={{
-						title: 'Cond. pagamento',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'currency-usd' : 'currency-usd'}
-								size={size}
-							/>
-						),
-					}}
-				/> */}
-
-				{/* <Drawer.Screen
-					name={'cities/index'}
-					options={{
-						title: 'Cidades',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'city-variant' : 'city-variant-outline'}
-								size={size}
-							/>
-						),
-					}}
-				/>
-				<Drawer.Screen
-					name={'states/index'}
-					options={{
-						title: 'Estados',
-						drawerItemStyle: {
-							display: 'flex',
-						},
-						drawerIcon: ({ color, focused, size }) => (
-							<MaterialCommunityIcons
-								color={color}
-								name={focused ? 'map-marker' : 'map-marker-outline'}
-								size={size}
-							/>
-						),
-					}}
-				/> */}
 			</Drawer>
 		</>
 	)

@@ -274,7 +274,7 @@ export default () => {
 	}
 
 	console.log()
-	
+
 	return (
 		<>
 			<Container
@@ -282,12 +282,12 @@ export default () => {
 				icon={[
 					<MaterialCommunityIcons
 						color={theme.value.primaryText}
-						name={'cog'}
+						name={'chevron-left'}
 						size={30}
 						onPress={() => {
-							router.push('/(settings)/settings')
+							router.back()
 						}}
-					/>,
+					/>
 				]}
 				actions={[
 					<MaterialCommunityIcons
@@ -407,19 +407,19 @@ export default () => {
 									</Text>
 
 									<View style={{ flexDirection: 'row', marginTop: 15 }}>
-										<Text style={{ 
-												...styles.title, 
+										<Text style={{
+												...styles.title,
 												color: theme.value.foregroundText,
 												fontWeight: '600',
 												width: '50%',
-												textAlign: 'left' 
+												textAlign: 'left'
 											}}
 											allowFontScaling={false}
 										>
 												{`Quantidade: ${item.qtd.toFixed(2)}`}
 										</Text>
-										<Text style={{ 
-												...styles.title, 
+										<Text style={{
+												...styles.title,
 												color: theme.value.foregroundText,
 												fontWeight: '600',
 												width: '50%',
@@ -431,8 +431,8 @@ export default () => {
 										</Text>
 									</View>
 									<View style={{ flexDirection: 'row', marginTop: 15 }}>
-										<Text style={{ 
-												...styles.title, 
+										<Text style={{
+												...styles.title,
 												color: theme.value.foregroundText,
 												fontWeight: '600',
 												width: '100%',
@@ -460,7 +460,7 @@ export default () => {
 							/>
 						}
 					/>
-					
+
 				</View>
 				<View style={{
 					bottom: 10,
