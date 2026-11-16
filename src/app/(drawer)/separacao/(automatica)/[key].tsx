@@ -267,7 +267,7 @@ export default () => {
 										matdes: '',
 										ite: 0,
 									}))
-									router.replace('/')
+									router.replace('/(drawer)/separacao/(separacao)')
 								}
 							}
 						}}

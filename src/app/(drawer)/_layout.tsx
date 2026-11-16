@@ -126,7 +126,7 @@ export default function DrawerLayout() {
 						drawerIcon: ({ color, focused, size }) => (
 							<MaterialCommunityIcons
 								color={color}
-								name={focused ? 'cart' : 'cart-outline'}
+								name={focused ? 'clipboard-list' : 'clipboard-list-outline'}
 								size={size}
 							/>
 						),
@@ -142,10 +142,11 @@ export default function DrawerLayout() {
 						drawerIcon: ({ color, focused, size }) => (
 							<MaterialCommunityIcons
 								color={color}
-								name={focused ? 'check' : 'check-outline'}
+								name={focused ? 'swap-horizontal' : 'swap-horizontal'}
 								size={size}
 							/>
 						),
+
 					}}
 				/>
 			</Drawer>

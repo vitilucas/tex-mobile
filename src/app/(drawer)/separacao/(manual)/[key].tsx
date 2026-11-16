@@ -403,7 +403,7 @@ export default () => {
 								vol: 0,
 								obs: '',
 							}))
-							router.replace('../separacao')
+							router.replace('/(drawer)/separacao/(separacao)')
 						}}
 						}}
 					/>

@@ -19,9 +19,8 @@ import {
 import { isNullOrUndefined } from '@hproinformatica/hpro-functions'
 import { DrawerActions } from '@react-navigation/native'
 import { useNavigation, useRouter, useGlobalSearchParams } from 'expo-router'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Alert, FlatList, Pressable, RefreshControl, Text, View, Keyboard } from 'react-native'
-import type { HPEV, HIVE } from '@/database/tables/types'
 import { post } from '@hproinformatica/hpro-functions'
 
 /* Project */
@@ -30,9 +29,8 @@ import { useLoading } from '@/contexts/loading'
 import { useUser } from '@/contexts/user'
 import D from '@/database/tables'
 import { styles } from './styles'
-import { useSale } from "../../../../contexts/sale"
 import { ScrollView } from 'react-native-gesture-handler'
-import { integer } from 'src/@types'
+import { bool, integer } from 'src/@types'
 
 export default () => {
 	/* Router */
@@ -45,28 +43,24 @@ export default () => {
 	const router = useRouter()
 	const theme = useTheme()
 	const user = useUser()
+	const [coletor, setColector] = useState<boolean>()
 
 	/* States */
-	const [data, setData] = React.useState<HPro.SepAut>({
+	const [data, setData] = React.useState<HPro.Transfer>({
 		bar: '',
-		lot: '',
-		rol: '',
-		sal: 0,
-		_qtd: '',
-		qtd: 0,
-		obs: '',
 		mat: 0,
 		matdes: '',
-		ite: 0,
+		lot: '',
+		rol: '',
+		locori: '',
+		sal: 0,
+		qtd: 0,
+		locdes: '',
 	})
 
-	const [aut, setAut] = React.useState<HPro.bool>(true)
+	setColector(false)
 
 	const refSearch = useRef<InputRef>(null)
-
-	const pev = String(params.pev)
-	const dat = String(params.dat)
-	const cli = String(params.cli)
 
 	var salvo = false;
 
@@ -74,20 +68,19 @@ export default () => {
 		refSearch.current?.focus()
 		setData(() => ({
 			bar: '',
-			lot: '',
-			rol: '',
-			sal: 0,
-			_qtd: '',
-			qtd: 0,
-			obs: '',
 			mat: 0,
 			matdes: '',
-			ite: 0,
+			lot: '',
+			rol: '',
+			locori: '',
+			sal: 0,
+			qtd: 0,
+			locdes: '',
 		}))
 	}, [])
 
 	useEffect(() => {
-		if (aut && data.bar.length == 16 && data.qtd > 0) {
+		if (data.bar.length == 16 && data.qtd > 0) {
 			SalvarClick()
 			refSearch.current?.focus()
 		}
@@ -101,11 +94,10 @@ export default () => {
 				return
 			}
 
-			const response = await post<HPro.SepAut>("$separacao_codbarras", {
+			const response = await post<HPro.Transfer>("$transferencia_codbarras", {
 				tok: _user.tok,
 				emp: _user.emp,
 				bar: cod,
-				pev: pev
 			})
 
 			if (!response.success) {
@@ -129,11 +121,14 @@ export default () => {
 
 			setData(response.content)
 
+			setColector(true)
+
 			setData((prev) => ({
 				...prev,
 				_qtd: String(response.content!.sal),
 				qtd: response.content!.sal,
 			}))
+
 
 			refSearch.current?.focus()
 
@@ -148,7 +143,7 @@ export default () => {
 	}
 
 	async function SalvarClick() {
-		if (data.bar == '') {
+		if (!data.mat) {
 			return alert({
 				title: 'O código de barras deve ser informado.'
 			})
@@ -180,17 +175,14 @@ export default () => {
 				return
 			}
 
-			const response = await post("$separacao_salvar", {
-				tok: _user.tok,
-				emp: _user.emp,
-				pev: pev,
-				qtd: data.qtd,
+			const response = await post("$transferencia_gravar", {
 				lot: data.lot,
 				rol: data.rol,
-				obs: data.obs,
-				bar: data.bar,
 				mat: data.mat,
-				ite: data.ite
+				locori: data.locori,
+				locdes: data.locdes,
+				emp: _user.emp,
+				qtd: data.qtd,
 			})
 
 			if (!response.success)
@@ -210,28 +202,29 @@ export default () => {
 
 			setData(() => ({
 				bar: '',
-				lot: '',
-				rol: '',
-				sal: 0,
-				_qtd: '',
-				qtd: 0,
-				obs: '',
 				mat: 0,
 				matdes: '',
-				ite: 0
+				lot: '',
+				rol: '',
+				locori: '',
+				sal: 0,
+				qtd: 0,
+				locdes: '',
 			}))
+
+			setColector(false)
 
 			refSearch.current?.focus()
 
 		} catch (err) {
 			error({
-				title: 'Erro ao efetuar a separação.',
+				title: 'Erro ao efetuar a transferência.',
 				error: err,
 			})
 		} finally {
 			loading.setValue(false)
 			if (salvo) {
-				// router.replace('/(drawer)/(separacao)')
+				router.replace('/')
 				return
 			}
 		}
@@ -240,7 +233,7 @@ export default () => {
 	return (
 		<>
 			<Container
-				title={'Separação automática'}
+				title={'Transferência entre locais'}
 				icon={
 					<MaterialCommunityIcons
 						color={theme.value.primaryText}
@@ -257,17 +250,16 @@ export default () => {
 								}))) {
 									setData(() => ({
 										bar: '',
-										lot: '',
-										rol: '',
-										sal: 0,
-										_qtd: '',
-										qtd: 0,
-										obs: '',
 										mat: 0,
 										matdes: '',
-										ite: 0,
+										lot: '',
+										rol: '',
+										locori: '',
+										sal: 0,
+										qtd: 0,
+										locdes: '',
 									}))
-									router.replace('../(separacao)')
+									router.replace('/(drawer)/home')
 								}
 							}
 						}}
@@ -302,36 +294,12 @@ export default () => {
 								if (text.length == 16) {
 									LerCodBarras(text)
 								}
-								if (text.length !== 16) {
-									setData((prev) => ({
-										...prev,
-										lot: '',
-										rol: '',
-										sal: 0,
-										_qtd: '',
-										qtd: 0,
-										obs: '',
-										mat: 0,
-										matdes: '',
-										ite: 0,
-									}))
-								}
 							}}
 							onBlur={() => {
 								if (!isNullOrUndefined(data.bar) && (data.bar != '')) {
 									LerCodBarras(data.bar)
 								}
 							}}
-						/>
-						<Checkbox
-							caption={'Salvar automaticamente'}
-							editable={true}
-							value={aut}
-							onPress={
-								(value) => {
-									setAut(value)
-								}
-							}
 						/>
 						<Input
 							disabled={true}
@@ -340,25 +308,9 @@ export default () => {
 						/>
 						<Text style={{ fontWeight: 'bold', fontSize: 15 }} allowFontScaling={false}>Informações</Text>
 						<Input
-							disabled={true}
-							placeholder={'Pedido'}
-							value={pev.replace(/^(\d{2})(\d{6})$/, '$1/$2')}
-						/>
-						<Input
-							disabled={true}
-							placeholder={'Data'}
-							value={dat}
-						/>
-						<Input
-							disabled={true}
-							placeholder={'Cliente'}
-							value={cli}
-							style={{ textAlign: 'left', fontSize: 17 }}
-						/>
-						<Input
 							keyboardType={'decimal-pad'}
 							placeholder={'Quantidade'}
-							value={data._qtd}
+							value={String(data.qtd)}
 							onChangeText={(value) => {
 								setData((prev) => ({
 									...prev,
@@ -395,22 +347,6 @@ export default () => {
 							disabled={true}
 							placeholder={'Saldo'}
 							value={(data.sal == 0) ? '' : String(data.sal)}
-						/>
-						<Input
-							disabled={false}
-							multiline
-							placeholder={'Observações'}
-							value={data.obs}
-							onChangeText={(text) =>
-								setData((prev) => ({
-									...prev,
-									obs: text || '',
-								}))
-							}
-							style={{
-								minHeight: 200,
-							}}
-							numberOfLines={4}
 						/>
 						<View style={{ height: 100 }}></View>
 					</View>

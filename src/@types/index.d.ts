@@ -114,6 +114,18 @@ declare namespace HPro {
 		expo: string
 	}
 
+	interface Transfer {
+		bar: HPro.string
+		mat: HPro.integer
+		matdes: HPro.string
+		lot: HPro.string
+		rol: HPro.string
+		locori: HPro.string
+		sal: HPro.float
+		qtd: HPro.float
+		locdes: HPro.string
+	}
+
 	/* Params */
 	type ClientsParams = {
 		cod?: Tables.HCLI['cod']

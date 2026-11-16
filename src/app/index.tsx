@@ -61,7 +61,7 @@ export default function Root() {
 		if (!user.check(_user)) return router.replace('/(auth)/login')
 
 		// Redirect to separacao
-		router.replace('/(drawer)/separacao/(separacao)')
+		router.replace('/(drawer)/home')
 	}
 
 	return (
