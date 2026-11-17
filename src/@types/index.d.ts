@@ -114,16 +114,26 @@ declare namespace HPro {
 		expo: string
 	}
 
+	interface Local {
+		cod: HPro.integer
+		des: HPro.string
+	}
+
 	interface Transfer {
-		bar: HPro.string
+		bar?: HPro.string
 		mat: HPro.integer
 		matdes: HPro.string
+		uni: HPro.string
 		lot: HPro.string
+		lotdis: HPro.float
 		rol: HPro.string
-		locori: HPro.string
+		roldis: HPro.float
+		locori?: HPro.integer
+		orides: HPro.string
 		sal: HPro.float
 		qtd: HPro.float
-		locdes: HPro.string
+		locdes: HPro.integer
+		desdes?: HPro.string
 	}
 
 	/* Params */

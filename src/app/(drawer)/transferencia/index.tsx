@@ -30,7 +30,7 @@ import { useUser } from '@/contexts/user'
 import D from '@/database/tables'
 import { styles } from './styles'
 import { ScrollView } from 'react-native-gesture-handler'
-import { bool, integer } from 'src/@types'
+import HPro, { bool, integer } from 'src/@types'
 
 export default () => {
 	/* Router */
@@ -43,53 +43,70 @@ export default () => {
 	const router = useRouter()
 	const theme = useTheme()
 	const user = useUser()
-	const [coletor, setColector] = useState<boolean>()
 
 	/* States */
 	const [data, setData] = React.useState<HPro.Transfer>({
 		bar: '',
 		mat: 0,
 		matdes: '',
+		uni: '',
 		lot: '',
+		lotdis: 0,
 		rol: '',
-		locori: '',
+		roldis: 0,
+		locori: 0,
+		orides: '',
 		sal: 0,
 		qtd: 0,
-		locdes: '',
+		locdes: 0,
+		desdes: '',
 	})
 
-	setColector(false)
-
 	const refSearch = useRef<InputRef>(null)
-
-	var salvo = false;
+	const [coletor, setColetor] = useState<boolean>(false)
+	const [salvo, setSalvo] = useState<boolean>(false)
+	const [materiais, setMateriais] = useState<HPro.Material[]>([])
+	const [locais, setLocais] = useState<HPro.Local[]>([])
+	const [lotes, setLotes] = useState<HPro.Lote[]>([])
+	const [rolos, setRolos] = useState<HPro.Rolo[]>([])
+	const [quantidade, setQuantidade] = useState<String>('0,0')
 
 	useEffect(() => {
-		refSearch.current?.focus()
+		resetData()
+		CarregaMateriais()
+		CarregaLocais()
+	}, [user.data])
+
+	useEffect(() => {
+		CarregaLotes(data.mat)
+	}, [data.mat])
+
+	useEffect(() => {
+		CarregaRolos(data.mat, data.lot)
+	}, [data.mat, data.lot])
+
+	function resetData() {
 		setData(() => ({
 			bar: '',
 			mat: 0,
 			matdes: '',
+			uni: '',
 			lot: '',
+			lotdis: 0,
 			rol: '',
-			locori: '',
+			roldis: 0,
+			locori: 0,
+			orides: '',
 			sal: 0,
 			qtd: 0,
-			locdes: '',
+			locdes: 0,
+			desdes: '',
 		}))
-	}, [])
-
-	useEffect(() => {
-		if (data.bar.length == 16 && data.qtd > 0) {
-			SalvarClick()
-			refSearch.current?.focus()
-		}
-	}, [data])
+	}
 
 	async function LerCodBarras(cod: string) {
-		try {
-
-			const _user = await user.data
+	try {
+		const _user = await user.data
 			if (!_user) {
 				return
 			}
@@ -105,7 +122,7 @@ export default () => {
 					...prev,
 					bar: ''
 				}))
-				refSearch.current?.focus()
+
 				return alert({
 					title: 'Atenção!',
 					message: response.message,
@@ -121,20 +138,17 @@ export default () => {
 
 			setData(response.content)
 
-			setColector(true)
-
 			setData((prev) => ({
 				...prev,
 				_qtd: String(response.content!.sal),
 				qtd: response.content!.sal,
 			}))
 
-
-			refSearch.current?.focus()
+			setColetor(true)
 
 		} catch (err) {
 			error({
-				title: 'Erro ao carregar os itens.',
+				title: 'Erro ao carregar a etiqueta.',
 				error: err,
 			})
 		} finally {
@@ -142,10 +156,168 @@ export default () => {
 		}
 	}
 
-	async function SalvarClick() {
-		if (!data.mat) {
-			return alert({
-				title: 'O código de barras deve ser informado.'
+	async function CarregaMateriais()  {
+		try {
+
+			const _user = await user.data
+			if (!_user) {
+				return
+			}
+
+			const response = await post<{materiais: HPro.Material[]}>("$transferencia_materiais", {
+				tok: _user.tok,
+				emp: _user.emp,
+			})
+
+			if (!response.success)
+				return alert({
+					title: 'Atenção!',
+					message: response.message,
+				})
+
+			if (isNullOrUndefined(response.content)) {
+				return alert({
+					title: 'Atenção!',
+					message: 'Não foi possível carregar os materiais.',
+				})
+			}
+
+			setMateriais(response.content.materiais)
+
+		} catch (err) {
+			error({
+				title: 'Erro ao carregar os materiais.',
+				error: err,
+			})
+		} finally {
+			return
+		}
+	}
+
+	async function CarregaLotes(mat: HPro.integer)  {
+		try {
+			const _user = await user.data
+			if (!_user) {
+				return
+			}
+
+			const response = await post<{
+				lotes: HPro.Lote[]
+			}>("$transferencia_lotes", {
+				tok: _user.tok,
+				emp: _user.emp,
+				mat: mat
+			})
+
+			if (!response.success)
+				return alert({
+					title: 'Atenção!',
+					message: response.message,
+				})
+
+			if (isNullOrUndefined(response.content)) {
+				return alert({
+					title: 'Atenção!',
+					message: 'Não foi possível carregar os lotes.',
+				})
+			}
+
+			setLotes(response.content.lotes)
+
+		} catch (err) {
+			error({
+				title: 'Erro ao carregar os lotes.',
+				error: err,
+			})
+		} finally {
+			return
+		}
+	}
+
+		async function CarregaRolos(mat: HPro.integer, lot: HPro.string)  {
+			try {
+				const _user = await user.data
+				if (!_user) {
+					return
+				}
+
+				const response = await post<{
+					rolos: HPro.Rolo[]
+				}>("$transferencia_rolos", {
+					tok: _user.tok,
+					emp: _user.emp,
+					mat: mat,
+					lot: lot
+				})
+
+				if (!response.success)
+					return alert({
+						title: 'Atenção!',
+						message: response.message,
+					})
+
+				if (isNullOrUndefined(response.content)) {
+					return alert({
+						title: 'Atenção!',
+						message: 'Não foi possível carregar os rolos.',
+					})
+				}
+
+				setRolos(response.content.rolos)
+
+			} catch (err) {
+				error({
+					title: 'Erro ao carregar os rolos.',
+					error: err,
+				})
+			} finally {
+				return
+			}
+		}
+
+		async function CarregaLocais() {
+			try {
+				const _user = await user.data
+				if (!_user) {
+					return
+				}
+
+				const response = await post<{
+					locais: HPro.Local[]
+				}>("$transferencia_locais", {
+					tok: _user.tok,
+					emp: _user.emp,
+				})
+
+				if(!response.success)
+					return alert({
+						title: "Atenção!",
+						message: response.message,
+					})
+
+				if (isNullOrUndefined(response.content)) {
+					return alert({
+						title: 'Atenção!',
+						message: 'Não foi possível carregar os locais.',
+					})
+				}
+
+				setLocais(response.content.locais)
+
+			} catch (err) {
+				error({
+					title: 'Erro ao carregar os materiais.',
+					error: err,
+				})
+			} finally {
+				return
+			}
+		}
+
+		async function SalvarClick() {
+			if (!data.mat) {
+				return alert({
+				title: 'O material deve ser informado.'
 			})
 		}
 
@@ -161,7 +333,7 @@ export default () => {
 			})
 		}
 
-		if (data.rol == '') {
+		if (!data.rol) {
 			return alert({
 				title: 'O rolo deve ser informado.'
 			})
@@ -179,7 +351,7 @@ export default () => {
 				lot: data.lot,
 				rol: data.rol,
 				mat: data.mat,
-				locori: data.locori,
+				locori: String(data.locori),
 				locdes: data.locdes,
 				emp: _user.emp,
 				qtd: data.qtd,
@@ -196,25 +368,13 @@ export default () => {
 					title: 'Atenção!',
 					message: 'Não foi possível salvar.',
 				})
-			} else {
-				salvo = true
 			}
 
-			setData(() => ({
-				bar: '',
-				mat: 0,
-				matdes: '',
-				lot: '',
-				rol: '',
-				locori: '',
-				sal: 0,
-				qtd: 0,
-				locdes: '',
-			}))
+			resetData()
 
-			setColector(false)
+			setColetor(false)
 
-			refSearch.current?.focus()
+			setSalvo(true)
 
 		} catch (err) {
 			error({
@@ -248,17 +408,7 @@ export default () => {
 									negativeText: 'Não',
 									positiveText: 'Sim',
 								}))) {
-									setData(() => ({
-										bar: '',
-										mat: 0,
-										matdes: '',
-										lot: '',
-										rol: '',
-										locori: '',
-										sal: 0,
-										qtd: 0,
-										locdes: '',
-									}))
+									resetData()
 									router.replace('/(drawer)/home')
 								}
 							}
@@ -270,10 +420,7 @@ export default () => {
 						color={theme.value.primaryText}
 						name={'content-save'}
 						size={30}
-						onPress={() => {
-							LerCodBarras(data.bar)
-							SalvarClick
-						}}
+						onPress={SalvarClick}
 					/>,
 				]}
 			>
@@ -294,6 +441,24 @@ export default () => {
 								if (text.length == 16) {
 									LerCodBarras(text)
 								}
+								if (text.length < 16) {
+									setData(() => ({
+										bar: text,
+										mat: 0,
+										matdes: '',
+										uni: '',
+										lot: '',
+										lotdis: 0,
+										rol: '',
+										roldis: 0,
+										locori: 0,
+										orides: '',
+										sal: 0,
+										qtd: 0,
+										locdes: 0,
+										desdes: '',
+									}))
+								}
 							}}
 							onBlur={() => {
 								if (!isNullOrUndefined(data.bar) && (data.bar != '')) {
@@ -301,21 +466,268 @@ export default () => {
 								}
 							}}
 						/>
-						<Input
-							disabled={true}
+
+						<Search
+							disabled={coletor}
 							placeholder={'Material'}
-							value={data.matdes}
+							value={data.mat ? `${data.mat} - ${data.matdes}` : ''}
+							onClear={() => {
+								setData((prev) => ({
+									...prev,
+									mat: 0,
+									matdes: '',
+									uni: '',
+									lot: '',
+									rol: '',
+									qtd: 0.0000,
+									sal: 0.0000,
+								}))
+							}}
+							onRequest={() => {
+								return materiais
+							}}
+							onSelect={async (item) => {
+									setData((prev) => ({
+										...prev,
+										mat: item.mat,
+										matdes: item.matdes,
+										uni: item.uni,
+									}))
+							}}
+							EmptyList={(props) => (
+								<EmptyList
+									{...props}
+									title={'Nenhum material encontrado'}
+									message={
+										'Não foi possível encontrar nenhum material com os parâmetros informados.'
+									}
+							/>
+							)}
+							IconContainer={({ onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primaryText}
+									name={'chevron-left'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							IconInput={({ stage, onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primary}
+									name={stage === 'clear' ? 'close' : 'magnify'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							Item={({ item }) => (
+								<View
+									style={{
+										paddingHorizontal: 10,
+										paddingVertical: 20,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: 16,
+											fontWeight: 'bold',
+										}}
+										allowFontScaling={false}
+									>
+										{`${item.mat} - ${item.matdes}`}
+									</Text>
+								</View>
+							)}
+							Searchbar={(props) => (
+								<View style={styles.searchbar}>
+									<Searchbar
+										{...props}
+										Icon={({ stage, onPress }) => (
+											<MaterialCommunityIcons
+												color={theme.value.primary}
+												name={stage === 'clear' ? 'close' : 'magnify'}
+												size={30}
+												onPress={onPress}
+											/>
+										)}
+									/>
+								</View>
+							)}
 						/>
-						<Text style={{ fontWeight: 'bold', fontSize: 15 }} allowFontScaling={false}>Informações</Text>
+
+						<Search
+							disabled={coletor}
+							placeholder={'Lote'}
+							value={data.lot ? data.lot : ''}
+							onClear={() => {
+								setData((prev) => ({
+									...prev,
+									lot: '',
+									rol: '',
+									qtd: 0.0000,
+									sal: 0.0000,
+								}))
+							}}
+							onRequest={() => {
+								return lotes
+							}}
+							onSelect={async (item) => {
+									setData((prev) => ({
+										...prev,
+										lot: item.num,
+										lotdis: item.dis
+									}))
+							}}
+							EmptyList={(props) => (
+								<EmptyList
+									{...props}
+									title={'Nenhum lote encontrado'}
+									message={
+										'Não foi possível encontrar nenhum lote com os parâmetros informados.'
+									}
+							/>
+							)}
+							IconContainer={({ onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primaryText}
+									name={'chevron-left'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							IconInput={({ stage, onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primary}
+									name={stage === 'clear' ? 'close' : 'magnify'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							Item={({ item }) => (
+								<View
+									style={{
+										paddingHorizontal: 10,
+										paddingVertical: 20,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: 16,
+											fontWeight: 'bold',
+										}}
+										allowFontScaling={false}
+									>
+										{`${item.num} - ${item.dis}`}
+									</Text>
+								</View>
+							)}
+							Searchbar={(props) => (
+								<View style={styles.searchbar}>
+									<Searchbar
+										{...props}
+										Icon={({ stage, onPress }) => (
+											<MaterialCommunityIcons
+												color={theme.value.primary}
+												name={stage === 'clear' ? 'close' : 'magnify'}
+												size={30}
+												onPress={onPress}
+											/>
+										)}
+									/>
+								</View>
+							)}
+						/>
+
+						<Search
+							disabled={coletor}
+							placeholder={'Rolo'}
+							value={data.rol ? String(data.rol) : ''}
+							onClear={() => {
+								setData((prev) => ({
+									...prev,
+									lot: '',
+									rol: '',
+									qtd: 0.0000,
+									sal: 0.0000,
+								}))
+							}}
+							onRequest={() => {
+								return rolos
+							}}
+							onSelect={async (item) => {
+									setData((prev) => ({
+										...prev,
+										rol: item.num,
+										sal: item.dis,
+									}))
+							}}
+							EmptyList={(props) => (
+								<EmptyList
+									{...props}
+									title={'Nenhum rolo encontrado'}
+									message={
+										'Não foi possível encontrar nenhum rolo com os parâmetros informados.'
+									}
+							/>
+							)}
+							IconContainer={({ onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primaryText}
+									name={'chevron-left'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							IconInput={({ stage, onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primary}
+									name={stage === 'clear' ? 'close' : 'magnify'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							Item={({ item }) => (
+								<View
+									style={{
+										paddingHorizontal: 10,
+										paddingVertical: 20,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: 16,
+											fontWeight: 'bold',
+										}}
+										allowFontScaling={false}
+									>
+										{`${item.num} - ${item.dis}`}
+									</Text>
+								</View>
+							)}
+							Searchbar={(props) => (
+								<View style={styles.searchbar}>
+									<Searchbar
+										{...props}
+										Icon={({ stage, onPress }) => (
+											<MaterialCommunityIcons
+												color={theme.value.primary}
+												name={stage === 'clear' ? 'close' : 'magnify'}
+												size={30}
+												onPress={onPress}
+											/>
+										)}
+									/>
+								</View>
+							)}
+						/>
+
 						<Input
-							keyboardType={'decimal-pad'}
-							placeholder={'Quantidade'}
-							value={String(data.qtd)}
+							disabled={false}
+							placeholder={'Saldo'}
+							value={(data.sal == 0) ? '' : String(data.sal.toFixed(4))}
 							onChangeText={(value) => {
 								setData((prev) => ({
 									...prev,
-									_qtd: value,
-									qtd: parseFloat(
+									sal: parseFloat(
 										value
 											.replace(',', '.')
 											.replace(/[^0-9.]/g, '')
@@ -323,31 +735,199 @@ export default () => {
 									),
 								}))
 							}}
+						/>
+
+						<Search
+							disabled={coletor}
+							placeholder={'Origem'}
+							value={ data.locori ?
+								`${data.locori} - ${ data.orides ||
+								locais.find((local) => Number(local.cod) === Number(data.locori))?.des ||
+								'' }`
+								: '' }
+							onClear={() => {
+								setData((prev) => ({
+									...prev,
+									locori: 0,
+									orides: ''
+								}))
+							}}
+							onRequest={() => {
+								return locais
+							}}
+							onSelect={async (item) => {
+									setData((prev) => ({
+										...prev,
+										locori: item.cod,
+										orides: item.des
+									}))
+							}}
+							EmptyList={(props) => (
+								<EmptyList
+									{...props}
+									title={'Nenhum local encontrado'}
+									message={
+										'Não foi possível encontrar nenhum local com os parâmetros informados.'
+									}
+							/>
+							)}
+							IconContainer={({ onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primaryText}
+									name={'chevron-left'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							IconInput={({ stage, onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primary}
+									name={stage === 'clear' ? 'close' : 'magnify'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							Item={({ item }) => (
+								<View
+									style={{
+										paddingHorizontal: 10,
+										paddingVertical: 20,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: 16,
+											fontWeight: 'bold',
+										}}
+										allowFontScaling={false}
+									>
+										{`${item.cod} - ${item.des}`}
+									</Text>
+								</View>
+							)}
+							Searchbar={(props) => (
+								<View style={styles.searchbar}>
+									<Searchbar
+										{...props}
+										Icon={({ stage, onPress }) => (
+											<MaterialCommunityIcons
+												color={theme.value.primary}
+												name={stage === 'clear' ? 'close' : 'magnify'}
+												size={30}
+												onPress={onPress}
+											/>
+										)}
+									/>
+								</View>
+							)}
+						/>
+
+						<Input
+							keyboardType={'decimal-pad'}
+							placeholder={'Quantidade'}
+							value={String(quantidade)}
+							onChangeText={(value) => {
+								const texto = value
+									.replace('.', ',')
+									.replace(/[^0-9,]/g, '')
+									.replace(/(,.*),/g, '$1')
+								const num = parseFloat(texto.replace(',', '.'))
+
+								setQuantidade(texto)
+								setData((prev) => ({ ...prev, qtd: isNaN(num) ? 0 : num }))
+							}}
 							onBlur={() =>
 								setData((prev) => ({
 									...prev,
-									_qtd: new Intl.NumberFormat('pt-BR', {
-										style: 'decimal',
-										minimumFractionDigits: 4,
-									}).format(Number(data.qtd))
+									_qtd: prev.qtd
+										? new Intl.NumberFormat('pt-BR', {
+												style: 'decimal',
+												minimumFractionDigits: 4,
+											}).format(prev.qtd)
+										: '',
+								}))}
+						/>
+
+						<Search
+							placeholder={'Destino'}
+							value={data.locdes ? `${data.locdes} - ${data.desdes}` : '' }
+							onClear={() => {
+								setData((prev) => ({
+									...prev,
+									locdes: 0,
+									desdes: ''
 								}))
-							}
+							}}
+							onRequest={() => {
+								return locais
+							}}
+							onSelect={async (item) => {
+									setData((prev) => ({
+										...prev,
+										locdes: item.cod,
+										desdes: item.des
+									}))
+							}}
+							EmptyList={(props) => (
+								<EmptyList
+									{...props}
+									title={'Nenhum local encontrado'}
+									message={
+										'Não foi possível encontrar nenhum local com os parâmetros informados.'
+									}
+							/>
+							)}
+							IconContainer={({ onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primaryText}
+									name={'chevron-left'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							IconInput={({ stage, onPress }) => (
+								<MaterialCommunityIcons
+									color={theme.value.primary}
+									name={stage === 'clear' ? 'close' : 'magnify'}
+									size={30}
+									onPress={onPress}
+								/>
+							)}
+							Item={({ item }) => (
+								<View
+									style={{
+										paddingHorizontal: 10,
+										paddingVertical: 20,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: 16,
+											fontWeight: 'bold',
+										}}
+										allowFontScaling={false}
+									>
+										{`${item.cod} - ${item.des}`}
+									</Text>
+								</View>
+							)}
+							Searchbar={(props) => (
+								<View style={styles.searchbar}>
+									<Searchbar
+										{...props}
+										Icon={({ stage, onPress }) => (
+											<MaterialCommunityIcons
+												color={theme.value.primary}
+												name={stage === 'clear' ? 'close' : 'magnify'}
+												size={30}
+												onPress={onPress}
+											/>
+										)}
+									/>
+								</View>
+							)}
 						/>
-						<Input
-							disabled={true}
-							placeholder={'Lote'}
-							value={data.lot}
-						/>
-						<Input
-							disabled={true}
-							placeholder={'Rolo'}
-							value={String(data.rol)}
-						/>
-						<Input
-							disabled={true}
-							placeholder={'Saldo'}
-							value={(data.sal == 0) ? '' : String(data.sal)}
-						/>
+
 						<View style={{ height: 100 }}></View>
 					</View>
 				</ScrollView>
