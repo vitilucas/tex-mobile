@@ -78,10 +78,12 @@ export default () => {
 	}, [user.data])
 
 	useEffect(() => {
+		console.log(`Lotes do ${data.matdes}`)
 		CarregaLotes(data.mat)
 	}, [data.mat])
 
 	useEffect(() => {
+		console.log(`Rolos do ${data.matdes} e ${data.lot}`)
 		CarregaRolos(data.mat, data.lot)
 	}, [data.mat, data.lot])
 
@@ -103,6 +105,7 @@ export default () => {
 			desdes: '',
 		}))
 	}
+	setQuantidade('0,0')
 
 	async function LerCodBarras(cod: string) {
 	try {
@@ -136,11 +139,15 @@ export default () => {
 				})
 			}
 
-			setData(response.content)
+			setData(prev => ({
+				...prev,
+				...response.content
+			}))
+
+			setQuantidade(String(response.content!.sal).replace('.', ','))
 
 			setData((prev) => ({
 				...prev,
-				_qtd: String(response.content!.sal),
 				qtd: response.content!.sal,
 			}))
 
@@ -306,7 +313,7 @@ export default () => {
 
 			} catch (err) {
 				error({
-					title: 'Erro ao carregar os materiais.',
+					title: 'Erro ao carregar os locais.',
 					error: err,
 				})
 			} finally {
@@ -348,6 +355,7 @@ export default () => {
 			}
 
 			const response = await post("$transferencia_gravar", {
+				tok: _user.tok,
 				lot: data.lot,
 				rol: data.rol,
 				mat: data.mat,
@@ -430,7 +438,7 @@ export default () => {
 						gap: 15
 					}}>
 						<Input
-							placeholder={'Código de barras'}
+							placeholder={'Etiqueta'}
 							value={data.bar}
 							ref={refSearch}
 							onChangeText={(text) => {
@@ -556,7 +564,7 @@ export default () => {
 
 						<Search
 							disabled={coletor}
-							placeholder={'Lote'}
+							placeholder={'Lote origem'}
 							value={data.lot ? data.lot : ''}
 							onClear={() => {
 								setData((prev) => ({
@@ -644,7 +652,6 @@ export default () => {
 							onClear={() => {
 								setData((prev) => ({
 									...prev,
-									lot: '',
 									rol: '',
 									qtd: 0.0000,
 									sal: 0.0000,
@@ -721,7 +728,7 @@ export default () => {
 						/>
 
 						<Input
-							disabled={false}
+							disabled={true}
 							placeholder={'Saldo'}
 							value={(data.sal == 0) ? '' : String(data.sal.toFixed(4))}
 							onChangeText={(value) => {
@@ -737,9 +744,27 @@ export default () => {
 							}}
 						/>
 
+						<Input
+							keyboardType={'decimal-pad'}
+							placeholder={'Qtd a transferir'}
+							value={String(quantidade)}
+							onChangeText={(value) => {
+								const texto = value
+									.replace('.', ',')
+									.replace(/[^0-9,]/g, '')
+									.replace(/(,.*),/g, '$1')
+								const num = parseFloat(texto.replace(',', '.'))
+
+								setQuantidade(texto)
+								setData((prev) => ({ ...prev, qtd: isNaN(num) ? 0 : num }))
+							}}
+							onBlur={() => {
+								setQuantidade(data.qtd ? data.qtd.toFixed(4).replace('.', ',') : '0,0')
+							}}
+						/>
+
 						<Search
-							disabled={coletor}
-							placeholder={'Origem'}
+							placeholder={'Local origem'}
 							value={ data.locori ?
 								`${data.locori} - ${ data.orides ||
 								locais.find((local) => Number(local.cod) === Number(data.locori))?.des ||
@@ -822,34 +847,8 @@ export default () => {
 							)}
 						/>
 
-						<Input
-							keyboardType={'decimal-pad'}
-							placeholder={'Quantidade'}
-							value={String(quantidade)}
-							onChangeText={(value) => {
-								const texto = value
-									.replace('.', ',')
-									.replace(/[^0-9,]/g, '')
-									.replace(/(,.*),/g, '$1')
-								const num = parseFloat(texto.replace(',', '.'))
-
-								setQuantidade(texto)
-								setData((prev) => ({ ...prev, qtd: isNaN(num) ? 0 : num }))
-							}}
-							onBlur={() =>
-								setData((prev) => ({
-									...prev,
-									_qtd: prev.qtd
-										? new Intl.NumberFormat('pt-BR', {
-												style: 'decimal',
-												minimumFractionDigits: 4,
-											}).format(prev.qtd)
-										: '',
-								}))}
-						/>
-
 						<Search
-							placeholder={'Destino'}
+							placeholder={'Local destino'}
 							value={data.locdes ? `${data.locdes} - ${data.desdes}` : '' }
 							onClear={() => {
 								setData((prev) => ({
