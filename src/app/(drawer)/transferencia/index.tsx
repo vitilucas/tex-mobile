@@ -104,8 +104,8 @@ export default () => {
 			locdes: 0,
 			desdes: '',
 		}))
+		setQuantidade('0,0')
 	}
-	setQuantidade('0,0')
 
 	async function LerCodBarras(cod: string) {
 	try {
@@ -356,6 +356,7 @@ export default () => {
 
 			const response = await post("$transferencia_gravar", {
 				tok: _user.tok,
+				usr: _user.usr,
 				lot: data.lot,
 				rol: data.rol,
 				mat: data.mat,
@@ -392,8 +393,11 @@ export default () => {
 		} finally {
 			loading.setValue(false)
 			if (salvo) {
-				router.replace('/')
-				return
+				// router.replace('/')
+				return alert({
+					title: 'Atenção!',
+					message: 'Transferência Realizada com Sucesso',
+				})
 			}
 		}
 	}
