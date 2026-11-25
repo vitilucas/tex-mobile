@@ -64,7 +64,6 @@ export default () => {
 
 	const refSearch = useRef<InputRef>(null)
 	const [coletor, setColetor] = useState<boolean>(false)
-	const [salvo, setSalvo] = useState<boolean>(false)
 	const [materiais, setMateriais] = useState<HPro.Material[]>([])
 	const [locais, setLocais] = useState<HPro.Local[]>([])
 	const [lotes, setLotes] = useState<HPro.Lote[]>([])
@@ -366,6 +365,8 @@ export default () => {
 				qtd: data.qtd,
 			})
 
+			console.log(response.content)
+
 			if (!response.success)
 				return alert({
 					title: 'Atenção!',
@@ -380,10 +381,14 @@ export default () => {
 			}
 
 			resetData()
-
 			setColetor(false)
 
-			setSalvo(true)
+			alert({
+				title: 'Sucesso!',
+				message: 'Transferência realizada com sucesso.',
+			})
+
+			refSearch.current?.focus()
 
 		} catch (err) {
 			error({
@@ -392,13 +397,6 @@ export default () => {
 			})
 		} finally {
 			loading.setValue(false)
-			if (salvo) {
-				// router.replace('/')
-				return alert({
-					title: 'Atenção!',
-					message: 'Transferência Realizada com Sucesso',
-				})
-			}
 		}
 	}
 
